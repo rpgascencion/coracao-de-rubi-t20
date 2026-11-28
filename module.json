@@ -1,0 +1,88 @@
+{
+  "id": "coracao-de-rubi-t20",
+  "title": "Jornada Heroica: Coração de Rubi (T20)",
+  "description": "Adaptação completa para Foundry VTT (v13 e v14) da Jornada Heroica: Coração de Rubi (2ª Edição — Jogo do Ano) para Tormenta20. Inclui todas as 79 ameaças e NPCs das Aventuras 1 a 6, todos os 7 Perigos Complexos, tokens circulares locais (.webp), além de todas as armas, armaduras, acessórios, artefatos, alquímicos, tesouros, parceiros, poderes e as 28 propriedades das Armas de Rhond.",
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "13",
+    "maximum": "14"
+  },
+  "authors": [
+    {
+      "name": "rpgascencion",
+      "url": "https://github.com/rpgascencion",
+      "flags": {}
+    }
+  ],
+  "relationships": {
+    "systems": [
+      {
+        "id": "tormenta20",
+        "type": "system",
+        "compatibility": {
+          "minimum": "1.5.0",
+          "verified": "1.5.025"
+        }
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "packs": [
+    {
+      "name": "coracao-de-rubi-ameacas",
+      "label": "Coração de Rubi — Ameaças e Perigos",
+      "path": "packs/ameacas",
+      "type": "Actor",
+      "system": "tormenta20",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "coracao-de-rubi-itens",
+      "label": "Coração de Rubi — Itens, Armas e Poderes",
+      "path": "packs/itens",
+      "type": "Item",
+      "system": "tormenta20",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "coracao-de-rubi-cenas",
+      "label": "Coração de Rubi — Mapas e Cenas",
+      "path": "packs/cenas",
+      "type": "Scene",
+      "system": "tormenta20",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    }
+  ],
+  "packFolders": [
+    {
+      "name": "Jornada Heroica: Coração de Rubi",
+      "sorting": "m",
+      "color": "#9b1c24",
+      "packs": [
+        "coracao-de-rubi-ameacas",
+        "coracao-de-rubi-itens",
+        "coracao-de-rubi-cenas"
+      ],
+      "folders": []
+    }
+  ],
+  "url": "https://github.com/rpgascencion/coracao-de-rubi-t20",
+  "manifest": "https://raw.githubusercontent.com/rpgascencion/coracao-de-rubi-t20/main/module.json",
+  "download": "https://raw.githubusercontent.com/rpgascencion/coracao-de-rubi-t20/main/coracao-de-rubi-t20.zip",
+  "readme": "https://raw.githubusercontent.com/rpgascencion/coracao-de-rubi-t20/main/README.md"
+}
