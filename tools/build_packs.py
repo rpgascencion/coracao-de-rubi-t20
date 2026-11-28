@@ -803,7 +803,141 @@ def build_cenas_pack():
     return scenes_out
 
 
-def verify_all(actors, items, scenes):
+def build_aventuras_pack(actors, items, scenes):
+    """
+    Constrói o compêndio nativo `type: Adventure` (packs/aventuras) com as 6 Aventuras
+    da Jornada Heroica: Coração de Rubi — cada uma com capa, descrição, pastas organizadas
+    e botão nativo 'Importar Aventura' no Foundry VTT (v13 e v14).
+    """
+    # Map actor folder IDs back to av1..av6
+    actor_folder_map = {det_id("folder:ameacas:" + f"av{i}"): f"av{i}" for i in range(1, 7)}
+    hazard_av_map = {
+        "Fuga dos Papa-Dim (Perigo Complexo)": "av3",
+        "Burocracia Arcana (Perigo Complexo)": "av4",
+        "Jogo de Influências (Perigo Complexo)": "av4",
+        "Desmoronamento (Perigo Complexo)": "av4",
+        "Perseguição Celeste (Perigo Complexo)": "av5",
+        "O Código Lefeu (Perigo Complexo)": "av5",
+        "O Ritual da Essência (Encontro Climático)": "av6",
+    }
+    scene_folder_map = {det_id("folder:cenas:" + f"av{i}"): f"av{i}" for i in range(1, 7)}
+
+    def classify_item_av(it):
+        src = str(it.get("system", {}).get("source", ""))
+        for n in ("1", "2", "3", "4", "5", "6"):
+            if f"Aventura {n}" in src:
+                return f"av{n}"
+        if "Aventuras 3–6" in src or "Parvathar" in it.get("name", ""):
+            return "av3"
+        return "av6"
+
+    ADV_META = [
+        ("av1", "Coração de Rubi — Aventura 1: Forja de Heróis", "Níveis 1 a 3 · Yuvalin, a Cidade-Forja",
+         f"{MOD_PREFIX}/maps/av1/sede-da-guilda.webp", "#a12b2b",
+         "Ponto de partida da Jornada Heroica, <strong>Forja de Heróis</strong> leva personagens do 1º ao 3º nível pelos trabalhos da Guilda dos Mineradores em Yuvalin, até o confronto contra o bando de Zelin Alexevich e o julgamento de Rodford Varhim."),
+        ("av2", "Coração de Rubi — Aventura 2: O Segredo das Minas", "Níveis 4 a 6 · A Câmara Anã de Tallaka",
+         f"{MOD_PREFIX}/maps/av2/minas-heldret-1o-andar-44x50.webp", "#8f3224",
+         "A aventura de exploração nas profundezas das minas de Yuvalin, revelando os laboratórios de aço-rubi de Tallaka, o golem <em>K</em>, Lonien, Jaren, Guardiões de Aço e Rubi, Trolls Rubi e a terrível <strong>Abominação Rubi</strong>."),
+        ("av3", "Coração de Rubi — Aventura 3: Blefe Fatal", "Níveis 7 a 10 · Aslavi & O Leilão das Sombras",
+         f"{MOD_PREFIX}/maps/av3/cassino-dimensional.webp", "#6d2966",
+         "Em busca do artefato desaparecido, os heróis rumam a Aslothia para o infame Leilão das Sombras em Bac Arat — enfrentando o vampiro Dazan, a <strong>Fuga dos Papa-Dim</strong>, Assassinos Putrefatos, o Trio de Elfos e o Cassino Dimensional de <strong>Rà</strong>."),
+        ("av4", "Coração de Rubi — Aventura 4: Caravana Cartesiana", "Níveis 11 a 13 · Vectora, Salistick, Sckharshantallas e Uivantes",
+         f"{MOD_PREFIX}/maps/av4/templo-ozora.webp", "#275e78",
+         "Para restaurar o <strong>Parvathar</strong>, os heróis viajam a bordo de Vectora com Masaru Yuudai e Raisenzan para absorver energias primordiais no Pântano dos Vermes (Pudim Alvinegro), Sckharshantallas (Thalliathos) e Montanhas Uivantes (Bhalorg), enquanto enfrentam Aaron Sauer e a Capitã Alurra."),
+        ("av5", "Coração de Rubi — Aventura 5: Mentes Malignas", "Níveis 14 a 17 · O Cerco Purista a Yuvalin",
+         f"{MOD_PREFIX}/maps/av5/batalha-arquemis-b.webp", "#3f4c5e",
+         "Yuvalin foi tomada pela Supremacia Purista! A bordo do <em>Mariposa</em> de Lislah Céu Negro, os heróis caçam os <strong>Três Espectros Invisíveis</strong>, enfrentam o <strong>Príncipe Conrad Kor Kovith</strong> na Forja Central e confrontam o colosso <strong>ARQUEMIS-B</strong> e seu <strong>Reator de Tormenta</strong>."),
+        ("av6", "Coração de Rubi — Aventura 6: Horizonte de Sangue", "Níveis 18 a 20 · Rhond, Ahar'kadhan e o Coração da Tormenta",
+         f"{MOD_PREFIX}/maps/av6/ritual-da-essencia.webp", "#7a0e1b",
+         "O clímax épico da Jornada Heroica! Após se equiparem com as <strong>Armaduras Rubras</strong> de Reynard e as lendárias <strong>Armas de Rhond</strong>, os heróis invadem a área de Tormenta de Zakharov para desafiar os <strong>Quatro Cardeais de Aharadak</strong> e realizar o <strong>Ritual da Essência</strong>."),
+    ]
+
+    kv = []
+    adventures_out = []
+
+    for idx, (av_key, title, caption, cover_img, color, summary_html) in enumerate(ADV_META):
+        adv_id = det_id("adventure:" + av_key)
+        short_label = title.replace("Coração de Rubi — ", "")
+
+        # Create clean world folders for Actors, Items, Scenes imported by this Adventure
+        f_actor = make_folder_doc(f"adv:{av_key}:actor", f"Coração de Rubi — {short_label}", "Actor", (idx + 1) * 100000, color)
+        f_item = make_folder_doc(f"adv:{av_key}:item", f"Coração de Rubi — {short_label}", "Item", (idx + 1) * 100000, color)
+        f_scene = make_folder_doc(f"adv:{av_key}:scene", f"Coração de Rubi — {short_label}", "Scene", (idx + 1) * 100000, color)
+
+        adv_actors = []
+        for a in actors:
+            mapped = hazard_av_map.get(a["name"]) if a.get("type") == "hazard" else actor_folder_map.get(a.get("folder"))
+            if mapped == av_key:
+                ac = copy.deepcopy(a)
+                ac["folder"] = f_actor["_id"]
+                adv_actors.append(ac)
+
+        adv_items = []
+        for it in items:
+            if classify_item_av(it) == av_key:
+                ic = copy.deepcopy(it)
+                ic["folder"] = f_item["_id"]
+                adv_items.append(ic)
+
+        adv_scenes = []
+        for sc in scenes:
+            if scene_folder_map.get(sc.get("folder")) == av_key:
+                scc = copy.deepcopy(sc)
+                scc["folder"] = f_scene["_id"]
+                adv_scenes.append(scc)
+
+        adv_folders = []
+        if adv_actors:
+            adv_folders.append(f_actor)
+        if adv_items:
+            adv_folders.append(f_item)
+        if adv_scenes:
+            adv_folders.append(f_scene)
+
+        n_haz = sum(1 for a in adv_actors if a.get("type") == "hazard")
+        n_npc = len(adv_actors) - n_haz
+        desc_html = (
+            f"<p style=\"text-align:justify\">{summary_html}</p>"
+            f"<hr />"
+            f"<p><strong>Conteúdo incluído nesta importação:</strong></p>"
+            f"<ul>"
+            f"<li><strong>Ameaças e NPCs:</strong> {n_npc} fichas com tokens locais (molduras oficiais T20)</li>"
+            + (f"<li><strong>Perigos Complexos:</strong> {n_haz} ficha(s) nativa(s)</li>" if n_haz else "")
+            + (f"<li><strong>Itens, Armas, Artefatos e Poderes:</strong> {len(adv_items)} itens prontos</li>" if adv_items else "")
+            + f"<li><strong>Mapas / Cenas Táticas:</strong> {len(adv_scenes)} cenas em .webp com grade métrica configurada</li>"
+            f"</ul>"
+            f"<p><em>Compatível com Foundry VTT v13 e v14 (Tormenta20 1.5+). Clique em <strong>Importar Aventura</strong> abaixo para trazer todas as pastas organizadas para o seu mundo.</em></p>"
+        )
+
+        adv_doc = {
+            "_id": adv_id,
+            "name": title,
+            "img": cover_img,
+            "caption": caption,
+            "description": desc_html,
+            "actors": adv_actors,
+            "combats": [],
+            "items": adv_items,
+            "journal": [],
+            "scenes": adv_scenes,
+            "tables": [],
+            "macros": [],
+            "cards": [],
+            "playlists": [],
+            "folders": adv_folders,
+            "folder": None,
+            "sort": (idx + 1) * 100000,
+            "flags": {},
+            "_stats": {"coreVersion": "13.341", "systemId": "tormenta20", "systemVersion": "1.5.025"},
+        }
+        adventures_out.append(adv_doc)
+        kv.append((f"!adventures!{adv_id}", json.dumps(adv_doc, ensure_ascii=False)))
+
+    write_leveldb_pack(os.path.join(REPO, "packs", "aventuras"), kv)
+    return adventures_out
+
+
+def verify_all(actors, items, scenes, adventures):
     missing = []
     external = []
     def check_path(label, p):
@@ -826,8 +960,13 @@ def verify_all(actors, items, scenes):
         check_path(f"Item:{it['name']}", it.get("img"))
     for sc in scenes:
         check_path(f"Scene:{sc['name']}", sc.get("background", {}).get("src"))
+    for adv in adventures:
+        check_path(f"Adventure:{adv['name']}", adv.get("img"))
 
     print(f"\n=== VERIFICAÇÃO DE INTEGRIDADE ===")
+    print(f"Aventuras (Importador 1-clique): {len(adventures)}")
+    for adv in adventures:
+        print(f"  - {adv['name']}: {len(adv['actors'])} atores, {len(adv['items'])} itens, {len(adv['scenes'])} mapas")
     print(f"Atores (Ameaças + Perigos): {len(actors)}")
     print(f"Itens (Armas/Equip/Artefatos/Alq/Poderes/Rhond): {len(items)}")
     print(f"Cenas (Mapas Av 1–6): {len(scenes)}")
@@ -845,5 +984,6 @@ if __name__ == "__main__":
     actors = build_ameacas_pack()
     items = build_itens_pack()
     scenes = build_cenas_pack()
-    verify_all(actors, items, scenes)
-    print("\nALL 3 LEVELDB COMPENDIUMS BUILT & VERIFIED SUCCESSFULLY!")
+    adventures = build_aventuras_pack(actors, items, scenes)
+    verify_all(actors, items, scenes, adventures)
+    print("\nALL 4 LEVELDB COMPENDIUMS BUILT & VERIFIED SUCCESSFULLY!")

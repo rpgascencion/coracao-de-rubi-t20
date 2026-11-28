@@ -6,6 +6,11 @@ Adaptação completa da campanha **Jornada Heroica: Coração de Rubi (2ª Ediç
 
 ## Conteúdo Incluído
 
+### 0. Compêndio `Coração de Rubi — Aventuras (Importar)` (6 Aventuras com Botão "Importar Aventura")
+Igual aos módulos oficiais de campanha no Foundry VTT: abra qualquer uma das **6 Aventuras** (`Aventura 1: Forja de Heróis` até `Aventura 6: Horizonte de Sangue`) e clique em **"Importar Aventura"** para trazer automaticamente para o seu mundo, já separados em pastas organizadas, todas as ameaças, perigos complexos, itens/armas/poderes e mapas daquela aventura!
+
+Além do importador de 1 clique, todo o conteúdo também está disponível avulso nos 3 compêndios abaixo:
+
 ### 1. Compêndio `Coração de Rubi — Ameaças e Perigos` (86 Atores)
 Organizado em **7 pastas** (Aventuras 1 a 6 + Perigos Complexos), com estatísticas atualizadas pela 2ª Edição (JdA), ataques e habilidades roláveis embutidos, e **tokens locais em `.webp` usando as molduras oficiais do Tormenta20 por tamanho** (1q Médio, 2q Grande, 3q Enorme, 6q Colossal e PJ para Aliados):
 - **Aventura 1 — Forja de Heróis (13 atores):** Estátua Animada, Igor Raitter, **Mamãe Glop**, Milla Hofforva, Ruschel Vodorov, Stagh, Zelin Alexevich e encontros regulares (Aranha Gigante, Bandido Comum, Chefe Bandido, Glop, Gorlogg, Turba Zumbi).
