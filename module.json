@@ -2,7 +2,7 @@
   "id": "coracao-de-rubi-t20",
   "title": "Jornada Heroica: Coração de Rubi (T20)",
   "description": "Adaptação completa para Foundry VTT (v13 e v14) da Jornada Heroica: Coração de Rubi (2ª Edição — Jogo do Ano) para Tormenta20. Inclui todas as 79 ameaças e NPCs das Aventuras 1 a 6, todos os 7 Perigos Complexos, tokens circulares locais (.webp), além de todas as armas, armaduras, acessórios, artefatos, alquímicos, tesouros, parceiros, poderes e as 28 propriedades das Armas de Rhond.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "compatibility": {
     "minimum": "13",
     "verified": "13",
@@ -78,6 +78,18 @@
         "ASSISTANT": "OWNER"
       },
       "flags": {}
+    },
+    {
+      "name": "coracao-de-rubi-diarios",
+      "label": "Coração de Rubi — Diários e Handouts",
+      "path": "packs/diarios",
+      "type": "JournalEntry",
+      "system": "tormenta20",
+      "ownership": {
+        "PLAYER": "NONE",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
     }
   ],
   "packFolders": [
@@ -89,7 +101,8 @@
         "coracao-de-rubi-aventuras",
         "coracao-de-rubi-ameacas",
         "coracao-de-rubi-itens",
-        "coracao-de-rubi-cenas"
+        "coracao-de-rubi-cenas",
+        "coracao-de-rubi-diarios"
       ],
       "folders": []
     }

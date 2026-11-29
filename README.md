@@ -7,12 +7,12 @@ Adaptação completa da campanha **Jornada Heroica: Coração de Rubi (2ª Ediç
 ## Conteúdo Incluído
 
 ### 0. Compêndio `Coração de Rubi — Aventuras (Importar)` (6 Aventuras com Botão "Importar Aventura")
-Igual aos módulos oficiais de campanha no Foundry VTT: abra qualquer uma das **6 Aventuras** (`Aventura 1: Forja de Heróis` até `Aventura 6: Horizonte de Sangue`) e clique em **"Importar Aventura"** para trazer automaticamente para o seu mundo, já separados em pastas organizadas, todas as ameaças, perigos complexos, itens/armas/poderes e mapas daquela aventura!
+Igual aos módulos oficiais de campanha no Foundry VTT: abra qualquer uma das **6 Aventuras** (`Aventura 1: Forja de Heróis` até `Aventura 6: Horizonte de Sangue`) — agora todas ilustradas com as **6 capas oficiais do livro Coração de Rubi** — e clique em **"Importar Aventura"** para trazer automaticamente para o seu mundo, já separados em pastas organizadas, todas as ameaças, perigos complexos, itens/armas/poderes, mapas e diários com handouts oficiais daquela aventura!
 
-Além do importador de 1 clique, todo o conteúdo também está disponível avulso nos 3 compêndios abaixo:
+Além do importador de 1 clique, todo o conteúdo também está disponível avulso nos **4 compêndios** abaixo:
 
 ### 1. Compêndio `Coração de Rubi — Ameaças e Perigos` (86 Atores)
-Organizado em **7 pastas** (Aventuras 1 a 6 + Perigos Complexos), com estatísticas atualizadas pela 2ª Edição (JdA), ataques e habilidades roláveis embutidos, e **tokens locais em `.webp` usando as molduras oficiais do Tormenta20 por tamanho** (1q Médio, 2q Grande, 3q Enorme, 6q Colossal e PJ para Aliados):
+Organizado em **7 pastas** (Aventuras 1 a 6 + Perigos Complexos), com estatísticas atualizadas pela 2ª Edição (JdA), ataques e habilidades roláveis embutidos, e **tokens locais em `.webp` usando as molduras oficiais do Tormenta20 por tamanho** (1q Médio, 2q Grande, 3q Enorme, 6q Colossal e PJ para Aliados). Na **v1.2.0**, **50 tokens** foram atualizados para artes **oficiais da Jambô Editora / Tormenta20** (artes oficiais do livro *Coração de Rubi*, tokens pop-out nativos de *Revista Tormenta20 Extras* para criaturas compartilhadas e tokens oficiais do pacote Tormenta20, zerando emblemas genéricos em criaturas e NPCs):
 - **Aventura 1 — Forja de Heróis (13 atores):** Estátua Animada, Igor Raitter, **Mamãe Glop**, Milla Hofforva, Ruschel Vodorov, Stagh, Zelin Alexevich e encontros regulares (Aranha Gigante, Bandido Comum, Chefe Bandido, Glop, Gorlogg, Turba Zumbi).
 - **Aventura 2 — O Segredo das Minas (14 atores):** Abominação Rubi, Anão Capanga (ND 1/2), Anão Veterano, Guardião de Aço, Guardião de Rubi, Humano Matador, Humano Mercenário, Jaren, **Mago Matador**, Stoka, Troll Rubi, Zhura, "K" e Lonien (Aliada).
 - **Aventura 3 — Blefe Fatal (11 atores):** Assassino Putrefato, Cultista de Sszzaas, Dazan o Vampiro Falido (ND 11), Enxame de Papa-dim, Rà, Sihnion & Sillion, Siora, Aparição, Esqueleto de Elite, Esqueleto de Elite Arqueiro e Hidra.
@@ -31,8 +31,11 @@ Organizado em **7 pastas**, com efeitos ativos automatizados e compatibilidade a
 - **Poderes e Parceiros (10):** **Mahou-Jutsu** (Poder de Combate) e todos os parceiros especiais ("K", Lonien, Masaru Yuudai, Penellope, Goro Okazaki, Artemis, Galix, O Mariposa e Reynard o Arquimago).
 - **Propriedades das Armas de Rhond (28 poderes):** Todas as 2 propriedades específicas de cada uma das 14 classes básicas do Livro Básico.
 
-### 3. Compêndio `Coração de Rubi — Mapas e Cenas` (71 Cenas)
-- Todos os **71 mapas táticos das Aventuras 1 a 6** convertidos em `.webp` otimizado, com dimensões e grade métrica (`1,5m`) pré-configuradas e organizados em 6 pastas (Aventuras 1 a 6).
+### 3. Compêndio `Coração de Rubi — Mapas e Cenas` (76 Cenas)
+- Todos os **76 mapas das Aventuras 1 a 6** convertidos em `.webp` otimizado — combinando os **5 mapas oficiais do livro Coração de Rubi** (Mapa Oficial de Yuvalin e os 4 andares oficiais das Minas Heldret) com os **71 mapas táticos VTT** de alta resolução, já configurados com dimensões e grade métrica (`1,5m`) em 6 pastas (Aventuras 1 a 6).
+
+### 4. Compêndio `Coração de Rubi — Diários e Handouts` (7 Diários · 12 Handouts Oficiais)
+- Novo na **v1.2.0**: **7 Diários ilustrados** organizados por aventura, reunindo **12 handouts oficiais extraídos diretamente do livro Coração de Rubi** (mapa da cidade de Yuvalin, plantas das Minas Heldret, ilustrações de cenas-chave, Aslothia/Bac Arat, Vectora, Cerco Purista e Ahar'kadhan) prontos para exibir aos jogadores com 1 clique no Foundry VTT.
 
 ---
 
