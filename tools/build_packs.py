@@ -751,7 +751,8 @@ def build_cenas_pack():
         sid = det_id(f"scene:{m['folder']}:{m['name']}")
         w, h = m["width"], m["height"]
         if m.get("grid_hint"):
-            gx, gy = m["grid_hint"]
+            gh = m["grid_hint"]
+            gx = gh[0] if isinstance(gh, (list, tuple)) else gh
             grid_px = max(32, int(round(w / float(gx))))
         else:
             # Sensible 100px default grid scaled for smaller maps
@@ -803,13 +804,91 @@ def build_cenas_pack():
     return scenes_out
 
 
-def build_aventuras_pack(actors, items, scenes):
+def build_diarios_pack():
+    """Constrói o compêndio de Diários e Handouts oficiais extraídos do livro Coração de Rubi."""
+    kv = []
+    journals_out = []
+    f_hand = make_folder_doc("diarios:handouts", "Handouts e Ilustrações Oficiais", "JournalEntry", 100000, "#9b1c24")
+    kv.append((f"!folders!{f_hand['_id']}", json.dumps(f_hand, ensure_ascii=False)))
+
+    def make_j(seed, name, av_key, sort_v, pages):
+        jid = det_id("cdr:journal:" + seed)
+        pdocs = []
+        for idx, p in enumerate(pages):
+            pid = det_id(f"cdr:jpage:{jid}:{idx}:{p['name']}")
+            if p["type"] == "image":
+                pdocs.append({
+                    "_id": pid, "name": p["name"], "type": "image", "src": p["src"],
+                    "title": {"show": True, "level": 1}, "image": {"caption": p.get("caption", "")},
+                    "sort": (idx + 1) * 100000, "flags": {},
+                })
+            else:
+                pdocs.append({
+                    "_id": pid, "name": p["name"], "type": "text",
+                    "title": {"show": True, "level": 1}, "text": {"content": p["content"], "format": 1},
+                    "sort": (idx + 1) * 100000, "flags": {},
+                })
+        return {
+            "_id": jid, "name": name, "folder": f_hand["_id"], "sort": sort_v,
+            "pages": pdocs, "flags": {"coracao-de-rubi-t20": {"av": av_key}},
+            "_stats": {"systemId": "tormenta20", "systemVersion": "1.5.025", "coreVersion": "13.341"},
+        }
+
+    SPECS = [
+        ("av1_guia", "Guia da Jornada Heroica: Coração de Rubi", "av1", 100000, [
+            {"type": "text", "name": "Visão Geral das 6 Aventuras", "content": (
+                "<p><strong>Jornada Heroica: Coração de Rubi (2ª Edição — Jogo do Ano)</strong> leva um grupo de heróis do 1º ao 20º nível em 6 aventuras épicas:</p>"
+                "<ol>"
+                "<li><strong>Forja de Heróis (Nv. 1–3):</strong> Yuvalin, a Guilda dos Mineradores, Zelin Alexevich e Rodford Varhim.</li>"
+                "<li><strong>O Segredo das Minas (Nv. 4–6):</strong> Os 4 andares das Minas Heldret, Tallaka e a Abominação Rubi.</li>"
+                "<li><strong>Blefe Fatal (Nv. 7–10):</strong> Aslothia, Bac Arat, o Leilão das Sombras e o Cassino Dimensional de Rà.</li>"
+                "<li><strong>Caravana Cartesiana (Nv. 11–13):</strong> Vectora, Pântano dos Vermes, Sckharshantallas e Uivantes com o Parvathar.</li>"
+                "<li><strong>Mentes Malignas (Nv. 14–17):</strong> O Cerco Purista a Yuvalin, Príncipe Conrad Kor Kovith e ARQUEMIS-B.</li>"
+                "<li><strong>Horizonte de Sangue (Nv. 18–20):</strong> As Armas de Rhond, os 4 Cardeais de Aharadak e o Ritual da Essência.</li>"
+                "</ol>"
+            )},
+        ]),
+        ("av1_yuvalin", "Av. 1 — Yuvalin: Mapa Oficial e Mural de Aventuras", "av1", 200000, [
+            {"type": "image", "name": "Mapa Oficial de Yuvalin", "src": f"{MOD_PREFIX}/handouts/01_yuvalin_mapa_oficial.webp", "caption": "Mapa oficial da Cidade-Forja de Yuvalin (Livro Coração de Rubi)"},
+            {"type": "image", "name": "Vista de Yuvalin", "src": f"{MOD_PREFIX}/handouts/01_yuvalin_vista.webp", "caption": "Ilustração oficial das forjas e muralhas de Yuvalin"},
+            {"type": "image", "name": "Mural de Aventuras da Guilda", "src": f"{MOD_PREFIX}/handouts/01_mural_aventuras.webp", "caption": "O mural de contratos da Guilda dos Mineradores"},
+        ]),
+        ("av2_tallaka", "Av. 2 — Laboratório de Aço-Rubi de Tallaka", "av2", 300000, [
+            {"type": "image", "name": "Laboratório de Tallaka", "src": f"{MOD_PREFIX}/handouts/02_laboratorio_tallaka.webp", "caption": "Ilustração oficial dos laboratórios secretos nas profundezas das Minas Heldret"},
+        ]),
+        ("av3_ra", "Av. 3 — Rà e o Cassino Dimensional", "av3", 400000, [
+            {"type": "image", "name": "Rà (Ilustração Oficial)", "src": f"{MOD_PREFIX}/handouts/03_ra_cassino.webp", "caption": "Rà, a enigmática anfitriã do Cassino Dimensional em Bac Arat"},
+        ]),
+        ("av4_caravana", "Av. 4 — Caravana Cartesiana: Masaru, Raisenzan e Bhalorg", "av4", 500000, [
+            {"type": "image", "name": "Masaru Yuudai & Raisenzan", "src": f"{MOD_PREFIX}/handouts/04_masaru_raisenzan.webp", "caption": "Ilustração oficial da Aventura 4: Caravana Cartesiana"},
+            {"type": "image", "name": "Montanhas Uivantes & Bhalorg", "src": f"{MOD_PREFIX}/handouts/04_bhalorg_uivantes.webp", "caption": "Confronto nas Montanhas Uivantes (Livro Coração de Rubi)"},
+        ]),
+        ("av5_cerco", "Av. 5 — O Cerco Purista: Príncipe Conrad e ARQUEMIS-B", "av5", 600000, [
+            {"type": "image", "name": "Príncipe Conrad Kor Kovith", "src": f"{MOD_PREFIX}/handouts/05_conrad_kor_kovith.webp", "caption": "Ilustração oficial do comandante purista Príncipe Conrad Kor Kovith"},
+            {"type": "image", "name": "ARQUEMIS-B (Colosso Purista)", "src": f"{MOD_PREFIX}/handouts/05_arquemis_b.webp", "caption": "Ilustração oficial da máquina de guerra colossal ARQUEMIS-B"},
+        ]),
+        ("av6_tormenta", "Av. 6 — Horizonte de Sangue: Cardeais e Coração da Tormenta", "av6", 700000, [
+            {"type": "image", "name": "Os Cardeais de Aharadak", "src": f"{MOD_PREFIX}/handouts/06_cardeais_tormenta.webp", "caption": "Ilustração oficial dos Cardeais na área de Tormenta"},
+            {"type": "image", "name": "O Coração da Tormenta", "src": f"{MOD_PREFIX}/handouts/06_coracao_tormenta.webp", "caption": "Ahar'kadhan e o Coração da Tormenta"},
+            {"type": "image", "name": "Horizonte de Sangue", "src": f"{MOD_PREFIX}/handouts/06_horizonte_sangue.webp", "caption": "O clímax épico da Jornada Heroica"},
+        ]),
+    ]
+
+    for seed, name, av_key, sv, pages in SPECS:
+        j = make_j(seed, name, av_key, sv, pages)
+        journals_out.append(j)
+        kv.append((f"!journal!{j['_id']}", json.dumps(j, ensure_ascii=False)))
+
+    write_leveldb_pack(os.path.join(REPO, "packs", "diarios"), kv)
+    return journals_out
+
+
+def build_aventuras_pack(actors, items, scenes, journals):
     """
     Constrói o compêndio nativo `type: Adventure` (packs/aventuras) com as 6 Aventuras
-    da Jornada Heroica: Coração de Rubi — cada uma com capa, descrição, pastas organizadas
-    e botão nativo 'Importar Aventura' no Foundry VTT (v13 e v14).
+    da Jornada Heroica: Coração de Rubi — cada uma com capa oficial do livro, descrição,
+    pastas organizadas e botão nativo 'Importar Aventura' no Foundry VTT (v13 e v14).
     """
-    # Map actor folder IDs back to av1..av6
     actor_folder_map = {det_id("folder:ameacas:" + f"av{i}"): f"av{i}" for i in range(1, 7)}
     hazard_av_map = {
         "Fuga dos Papa-Dim (Perigo Complexo)": "av3",
@@ -833,22 +912,22 @@ def build_aventuras_pack(actors, items, scenes):
 
     ADV_META = [
         ("av1", "Coração de Rubi — Aventura 1: Forja de Heróis", "Níveis 1 a 3 · Yuvalin, a Cidade-Forja",
-         f"{MOD_PREFIX}/maps/av1/sede-da-guilda.webp", "#a12b2b",
+         f"{MOD_PREFIX}/covers/av1.webp", "#a12b2b",
          "Ponto de partida da Jornada Heroica, <strong>Forja de Heróis</strong> leva personagens do 1º ao 3º nível pelos trabalhos da Guilda dos Mineradores em Yuvalin, até o confronto contra o bando de Zelin Alexevich e o julgamento de Rodford Varhim."),
         ("av2", "Coração de Rubi — Aventura 2: O Segredo das Minas", "Níveis 4 a 6 · A Câmara Anã de Tallaka",
-         f"{MOD_PREFIX}/maps/av2/minas-heldret-1o-andar-44x50.webp", "#8f3224",
+         f"{MOD_PREFIX}/covers/av2.webp", "#8f3224",
          "A aventura de exploração nas profundezas das minas de Yuvalin, revelando os laboratórios de aço-rubi de Tallaka, o golem <em>K</em>, Lonien, Jaren, Guardiões de Aço e Rubi, Trolls Rubi e a terrível <strong>Abominação Rubi</strong>."),
         ("av3", "Coração de Rubi — Aventura 3: Blefe Fatal", "Níveis 7 a 10 · Aslavi & O Leilão das Sombras",
-         f"{MOD_PREFIX}/maps/av3/cassino-dimensional.webp", "#6d2966",
+         f"{MOD_PREFIX}/covers/av3.webp", "#6d2966",
          "Em busca do artefato desaparecido, os heróis rumam a Aslothia para o infame Leilão das Sombras em Bac Arat — enfrentando o vampiro Dazan, a <strong>Fuga dos Papa-Dim</strong>, Assassinos Putrefatos, o Trio de Elfos e o Cassino Dimensional de <strong>Rà</strong>."),
         ("av4", "Coração de Rubi — Aventura 4: Caravana Cartesiana", "Níveis 11 a 13 · Vectora, Salistick, Sckharshantallas e Uivantes",
-         f"{MOD_PREFIX}/maps/av4/templo-ozora.webp", "#275e78",
+         f"{MOD_PREFIX}/covers/av4.webp", "#275e78",
          "Para restaurar o <strong>Parvathar</strong>, os heróis viajam a bordo de Vectora com Masaru Yuudai e Raisenzan para absorver energias primordiais no Pântano dos Vermes (Pudim Alvinegro), Sckharshantallas (Thalliathos) e Montanhas Uivantes (Bhalorg), enquanto enfrentam Aaron Sauer e a Capitã Alurra."),
         ("av5", "Coração de Rubi — Aventura 5: Mentes Malignas", "Níveis 14 a 17 · O Cerco Purista a Yuvalin",
-         f"{MOD_PREFIX}/maps/av5/batalha-arquemis-b.webp", "#3f4c5e",
+         f"{MOD_PREFIX}/covers/av5.webp", "#3f4c5e",
          "Yuvalin foi tomada pela Supremacia Purista! A bordo do <em>Mariposa</em> de Lislah Céu Negro, os heróis caçam os <strong>Três Espectros Invisíveis</strong>, enfrentam o <strong>Príncipe Conrad Kor Kovith</strong> na Forja Central e confrontam o colosso <strong>ARQUEMIS-B</strong> e seu <strong>Reator de Tormenta</strong>."),
         ("av6", "Coração de Rubi — Aventura 6: Horizonte de Sangue", "Níveis 18 a 20 · Rhond, Ahar'kadhan e o Coração da Tormenta",
-         f"{MOD_PREFIX}/maps/av6/ritual-da-essencia.webp", "#7a0e1b",
+         f"{MOD_PREFIX}/covers/av6.webp", "#7a0e1b",
          "O clímax épico da Jornada Heroica! Após se equiparem com as <strong>Armaduras Rubras</strong> de Reynard e as lendárias <strong>Armas de Rhond</strong>, os heróis invadem a área de Tormenta de Zakharov para desafiar os <strong>Quatro Cardeais de Aharadak</strong> e realizar o <strong>Ritual da Essência</strong>."),
     ]
 
@@ -859,10 +938,10 @@ def build_aventuras_pack(actors, items, scenes):
         adv_id = det_id("adventure:" + av_key)
         short_label = title.replace("Coração de Rubi — ", "")
 
-        # Create clean world folders for Actors, Items, Scenes imported by this Adventure
-        f_actor = make_folder_doc(f"adv:{av_key}:actor", f"Coração de Rubi — {short_label}", "Actor", (idx + 1) * 100000, color)
-        f_item = make_folder_doc(f"adv:{av_key}:item", f"Coração de Rubi — {short_label}", "Item", (idx + 1) * 100000, color)
-        f_scene = make_folder_doc(f"adv:{av_key}:scene", f"Coração de Rubi — {short_label}", "Scene", (idx + 1) * 100000, color)
+        f_actor   = make_folder_doc(f"adv:{av_key}:actor",   f"Coração de Rubi — {short_label}", "Actor",        (idx + 1) * 100000, color)
+        f_item    = make_folder_doc(f"adv:{av_key}:item",    f"Coração de Rubi — {short_label}", "Item",         (idx + 1) * 100000, color)
+        f_scene   = make_folder_doc(f"adv:{av_key}:scene",   f"Coração de Rubi — {short_label}", "Scene",        (idx + 1) * 100000, color)
+        f_journal = make_folder_doc(f"adv:{av_key}:journal", f"Coração de Rubi — {short_label}", "JournalEntry", (idx + 1) * 100000, color)
 
         adv_actors = []
         for a in actors:
@@ -886,13 +965,18 @@ def build_aventuras_pack(actors, items, scenes):
                 scc["folder"] = f_scene["_id"]
                 adv_scenes.append(scc)
 
+        adv_journals = []
+        for j in journals:
+            if j.get("flags", {}).get("coracao-de-rubi-t20", {}).get("av") == av_key:
+                jc = copy.deepcopy(j)
+                jc["folder"] = f_journal["_id"]
+                adv_journals.append(jc)
+
         adv_folders = []
-        if adv_actors:
-            adv_folders.append(f_actor)
-        if adv_items:
-            adv_folders.append(f_item)
-        if adv_scenes:
-            adv_folders.append(f_scene)
+        if adv_actors:   adv_folders.append(f_actor)
+        if adv_items:    adv_folders.append(f_item)
+        if adv_scenes:   adv_folders.append(f_scene)
+        if adv_journals: adv_folders.append(f_journal)
 
         n_haz = sum(1 for a in adv_actors if a.get("type") == "hazard")
         n_npc = len(adv_actors) - n_haz
@@ -901,11 +985,12 @@ def build_aventuras_pack(actors, items, scenes):
             f"<hr />"
             f"<p><strong>Conteúdo incluído nesta importação:</strong></p>"
             f"<ul>"
-            f"<li><strong>Ameaças e NPCs:</strong> {n_npc} fichas com tokens locais (molduras oficiais T20)</li>"
+            f"<li><strong>Ameaças e NPCs:</strong> {n_npc} fichas com tokens oficiais (molduras oficiais T20)</li>"
             + (f"<li><strong>Perigos Complexos:</strong> {n_haz} ficha(s) nativa(s)</li>" if n_haz else "")
             + (f"<li><strong>Itens, Armas, Artefatos e Poderes:</strong> {len(adv_items)} itens prontos</li>" if adv_items else "")
             + f"<li><strong>Mapas / Cenas Táticas:</strong> {len(adv_scenes)} cenas em .webp com grade métrica configurada</li>"
-            f"</ul>"
+            + (f"<li><strong>Diários e Handouts Oficiais:</strong> {len(adv_journals)} entrada(s) ilustrada(s)</li>" if adv_journals else "")
+            + "</ul>"
             f"<p><em>Compatível com Foundry VTT v13 e v14 (Tormenta20 1.5+). Clique em <strong>Importar Aventura</strong> abaixo para trazer todas as pastas organizadas para o seu mundo.</em></p>"
         )
 
@@ -918,12 +1003,9 @@ def build_aventuras_pack(actors, items, scenes):
             "actors": adv_actors,
             "combats": [],
             "items": adv_items,
-            "journal": [],
+            "journal": adv_journals,
             "scenes": adv_scenes,
-            "tables": [],
-            "macros": [],
-            "cards": [],
-            "playlists": [],
+            "tables": [], "macros": [], "cards": [], "playlists": [],
             "folders": adv_folders,
             "folder": None,
             "sort": (idx + 1) * 100000,
@@ -937,13 +1019,12 @@ def build_aventuras_pack(actors, items, scenes):
     return adventures_out
 
 
-def verify_all(actors, items, scenes, adventures):
+def verify_all(actors, items, scenes, journals, adventures):
     missing = []
     external = []
     def check_path(label, p):
-        if not p:
-            return
-        if p.startswith("http://") or p.startswith("https://"):
+        if not p: return
+        if p.startswith(("http://", "https://")):
             external.append((label, p))
             return
         if p.startswith(MOD_PREFIX + "/"):
@@ -960,30 +1041,34 @@ def verify_all(actors, items, scenes, adventures):
         check_path(f"Item:{it['name']}", it.get("img"))
     for sc in scenes:
         check_path(f"Scene:{sc['name']}", sc.get("background", {}).get("src"))
+    for j in journals:
+        for p in j.get("pages", []):
+            if p.get("type") == "image":
+                check_path(f"Journal:{j['name']}/{p['name']}", p.get("src"))
     for adv in adventures:
         check_path(f"Adventure:{adv['name']}", adv.get("img"))
 
     print(f"\n=== VERIFICAÇÃO DE INTEGRIDADE ===")
     print(f"Aventuras (Importador 1-clique): {len(adventures)}")
     for adv in adventures:
-        print(f"  - {adv['name']}: {len(adv['actors'])} atores, {len(adv['items'])} itens, {len(adv['scenes'])} mapas")
+        print(f"  - {adv['name']}: {len(adv['actors'])} atores, {len(adv['items'])} itens, {len(adv['scenes'])} mapas, {len(adv['journal'])} diários")
     print(f"Atores (Ameaças + Perigos): {len(actors)}")
     print(f"Itens (Armas/Equip/Artefatos/Alq/Poderes/Rhond): {len(items)}")
     print(f"Cenas (Mapas Av 1–6): {len(scenes)}")
+    print(f"Diários & Handouts Oficiais: {len(journals)}")
     print(f"URLs externas encontradas: {len(external)}")
     print(f"Arquivos locais faltando: {len(missing)}")
-    if external:
-        print("EXTERNAL:", external[:10])
-    if missing:
-        print("MISSING:", missing[:10])
+    if external: print("EXTERNAL:", external[:10])
+    if missing:  print("MISSING:", missing[:10])
     assert not external, "External URLs detected!"
     assert not missing, "Missing local asset paths detected!"
 
 
 if __name__ == "__main__":
-    actors = build_ameacas_pack()
-    items = build_itens_pack()
-    scenes = build_cenas_pack()
-    adventures = build_aventuras_pack(actors, items, scenes)
-    verify_all(actors, items, scenes, adventures)
-    print("\nALL 4 LEVELDB COMPENDIUMS BUILT & VERIFIED SUCCESSFULLY!")
+    actors     = build_ameacas_pack()
+    items      = build_itens_pack()
+    scenes     = build_cenas_pack()
+    journals   = build_diarios_pack()
+    adventures = build_aventuras_pack(actors, items, scenes, journals)
+    verify_all(actors, items, scenes, journals, adventures)
+    print("\nALL 5 LEVELDB COMPENDIUMS BUILT & VERIFIED SUCCESSFULLY!")
